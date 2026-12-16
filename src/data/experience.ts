@@ -1,4 +1,4 @@
-// Currículo: fonte de verdade para a home e para o painel de missões do jogo.
+// Currículo: fonte de verdade para a home e para a linha do tempo de missões.
 
 export type Role = {
   title: string;
@@ -23,6 +23,8 @@ export type Job = {
   location: string;
   period: string;
   current: boolean;
+  /** Site da empresa: vira o botão "Visitar o site". */
+  href?: string;
   /** Cargo mais recente primeiro. */
   roles: Role[];
   stack: string[];
@@ -32,6 +34,36 @@ export type Job = {
 
 /** Mais recente primeiro. */
 export const jobs: Job[] = [
+  {
+    id: "barros",
+    company: "BarrosSoftware",
+    team: "Empresa própria",
+    location: "Cabaceiras, PB",
+    period: "nov/2026 até hoje",
+    current: true,
+    href: "https://barrossoftware.com.br",
+    roles: [
+      {
+        title: "Fundador e Desenvolvedor Full-stack",
+        period: "nov/2026 até hoje",
+        start: "2026-11-01T12:00:00",
+        end: null,
+        bullets: [
+          "Fundei a BarrosSoftware para criar sites, lojas e sistemas sob medida, da conversa com o cliente até a publicação.",
+          "Coloquei no ar a loja da Malu Cookies, com estoque ao vivo, pedido pelo WhatsApp e painel de gestão, em Next.js e Supabase.",
+          "Desenvolvi os sites da FarmaSousa e da produtora Conecta, com foco em desempenho, SEO e acessibilidade.",
+          "Criei o site da empresa, com um campo de partículas simulado na GPU e um painel próprio para cadastrar projetos.",
+        ],
+      },
+    ],
+    stack: ["Next.js", "React", "Vue 3", "TypeScript", "Tailwind CSS", "Supabase", "Three.js", "GSAP"],
+    gallery: [
+      { src: "/projects/barros/barros-software.jpg", title: "Site BarrosSoftware", caption: "Site da empresa, com partículas em tempo real.", href: "https://barrossoftware.com.br" },
+      { src: "/projects/barros/malu-cookies.jpg", title: "Malu Cookies", caption: "Loja online com painel de gestão.", href: "https://www.malucookies.com.br" },
+      { src: "/projects/conecta.jpg", title: "Conecta", caption: "Site da produtora de vídeo e eventos.", href: "https://conecta-one-zeta.vercel.app" },
+      { src: "/projects/barros/farmasousa.jpg", title: "FarmaSousa", caption: "Site da farmácia, com objetos em 3D.", href: "https://farmasousa.vercel.app" },
+    ],
+  },
   {
     id: "single",
     company: "Single Software",
@@ -145,7 +177,7 @@ export const languages: { name: string; level: string }[] = [
 /** Faixa de números do topo da home. */
 export const highlights: { value: string; label: string }[] = [
   { value: "Desde 2022", label: "construindo interfaces para a web" },
-  { value: "Pleno", label: "front-end com foco em Vue e Nuxt" },
+  { value: "Pleno", label: "full-stack com foco em Vue e Nuxt" },
   { value: "Vue · Nuxt", label: "stack principal, com TypeScript" },
   { value: "Estudante", label: "Buscando sempre evoluir" },
 ];

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
+import { Geist_Mono, Jersey_15, Pixelify_Sans } from "next/font/google";
 import { profile } from "@/data/profile";
 import { seo } from "@/data/seo";
 import { ThemeSync } from "@/components/ThemeSync";
@@ -7,9 +7,12 @@ import { siteUrl } from "@/lib/site-url";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const pixelify = Pixelify_Sans({ variable: "--font-pixelify", subsets: ["latin"] });
+const jersey = Jersey_15({ variable: "--font-jersey", subsets: ["latin"], weight: "400" });
+
+// Marca o <html> antes da pintura: "motion" libera a coreografia e "preload" mostra a tela de carregamento.
+const motionScript = `(function(){var d=document.documentElement;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("motion");if(location.pathname==="/")d.classList.add("preload");}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -52,10 +55,11 @@ export default function RootLayout({
       lang="pt-BR"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${pixelify.variable} h-full`}
+      className={`${geistMono.variable} ${pixelify.variable} ${jersey.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
       </head>
       <body className="min-h-full">
         <ThemeSync />

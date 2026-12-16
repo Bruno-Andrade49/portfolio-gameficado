@@ -41,6 +41,31 @@ export function buildProjects(
   const byName = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
 
   return entries.flatMap((e) => {
+    if (e.external) {
+      const x = e.external;
+      const year = new Date(x.date).getUTCFullYear();
+      return [
+        {
+          slug: e.repo.toLowerCase(),
+          title: e.title,
+          summary: e.summary,
+          highlights: e.highlights ?? [],
+          tags: e.tags,
+          category: e.category,
+          badge: e.badge ?? null,
+          featured: e.featured ?? false,
+          date: x.date,
+          year,
+          worldId: worldFor(year),
+          images: x.image ? [x.image] : [],
+          cover: x.image ?? "",
+          liveUrl: x.url ?? null,
+          repoUrl: null,
+          language: null,
+          stars: 0,
+        } satisfies Project,
+      ];
+    }
     const r = byName.get(e.repo.toLowerCase());
     if (!r) {
       console.warn(`[projects] repositório da vitrine não encontrado: ${e.repo}`);
@@ -74,6 +99,3 @@ export function buildProjects(
     return [project];
   });
 }
-
-export const sortByDate = (projects: Project[]) =>
-  [...projects].sort((a, b) => a.date.localeCompare(b.date));

@@ -10,10 +10,15 @@ const publicFile = (src: string) => existsSync(join(process.cwd(), "public", src
 
 describe("vitrine de projetos", () => {
   it("tem exatamente os projetos escolhidos, na ordem de curadoria", () => {
+    expect(showcase.filter((e) => e.category === "fullstack").map((e) => e.repo)).toEqual([
+      "barros-software",
+      "malu-cookies",
+    ]);
     expect(showcase.filter((e) => e.category === "frontend").map((e) => e.repo)).toEqual([
+      "conecta",
+      "farmasousa",
       "bruno-financas",
       "managment-clinic",
-      "conecta",
       "fullstack-barberBooking",
       "DTMoney",
       "new-portfolio-bruno",
@@ -28,9 +33,15 @@ describe("vitrine de projetos", () => {
     ]);
   });
 
+  it("os trabalhos da BarrosSoftware abrem a vitrine, com imagens locais", () => {
+    const works = showcase.slice(0, 4);
+    expect(works.map((e) => e.repo)).toEqual(["barros-software", "malu-cookies", "conecta", "farmasousa"]);
+    for (const e of works) if (e.external?.image) expect(publicFile(e.external.image), e.repo).toBe(true);
+  });
+
   it("todo repositório da vitrine existe no snapshot do GitHub", () => {
     const names = new Set((snapshot as { name: string }[]).map((r) => r.name.toLowerCase()));
-    for (const e of showcase) expect(names.has(e.repo.toLowerCase()), e.repo).toBe(true);
+    for (const e of showcase.filter((x) => !x.external)) expect(names.has(e.repo.toLowerCase()), e.repo).toBe(true);
   });
 
   it("só os dois repositórios do TCC levam o selo", () => {
@@ -49,29 +60,45 @@ describe("vitrine de projetos", () => {
 });
 
 describe("experiência", () => {
-  it("Single Software é a experiência mais recente, encerrada em out/2026", () => {
-    expect(jobs[0].company).toBe("Single Software");
-    expect(jobs[0].current).toBe(false);
-    expect(jobs[0].period).toBe("mai/2024 a out/2026");
-    expect(jobs[0].roles.map((r) => r.title)).toEqual([
+  it("BarrosSoftware é a experiência mais recente e a atual", () => {
+    expect(jobs[0].company).toBe("BarrosSoftware");
+    expect(jobs[0].current).toBe(true);
+    expect(jobs[0].href).toBe("https://barrossoftware.com.br");
+    expect(jobs[0].roles).toHaveLength(1);
+    expect(jobs[0].roles[0].end).toBeNull();
+    expect(jobs.filter((j) => j.current)).toHaveLength(1);
+  });
+
+  it("Single Software segue encerrada em out/2026", () => {
+    const single = jobs[1];
+    expect(single.company).toBe("Single Software");
+    expect(single.current).toBe(false);
+    expect(single.period).toBe("mai/2024 a out/2026");
+    expect(single.roles.map((r) => r.title)).toEqual([
       "Desenvolvedor Front-end Pleno",
       "Desenvolvedor Front-end Júnior",
     ]);
-    expect(jobs[0].roles[0].end).not.toBeNull();
-  });
-
-  it("sem emprego atual, nenhum texto fala no presente sobre a Single", () => {
-    expect(jobs.some((j) => j.current)).toBe(false);
-    expect(jobs.flatMap((j) => j.roles).some((r) => r.end === null)).toBe(false);
+    expect(single.roles[0].end).not.toBeNull();
     expect(profile.about.join(" ")).not.toMatch(/Hoje atuo/);
     expect(profile.availability).toBe("Disponível para novas oportunidades");
   });
 
-  it("depois vem a Impulse, com a galeria dos trabalhos de cliente", () => {
-    expect(jobs.map((j) => j.company)).toEqual(["Single Software", "Impulse Business Solutions"]);
-    const gallery = jobs[1].gallery ?? [];
+  it("a galeria da BarrosSoftware tem os quatro trabalhos no ar", () => {
+    const gallery = jobs[0].gallery ?? [];
+    expect(gallery.map((g) => g.title)).toEqual(["Site BarrosSoftware", "Malu Cookies", "Conecta", "FarmaSousa"]);
+    for (const g of gallery) {
+      expect(publicFile(g.src), g.src).toBe(true);
+      expect(g.href, g.title).toMatch(/^https:/);
+    }
+    // farmasousa.com.br é de outra farmácia, em Pernambuco.
+    expect(gallery[3].href).toBe("https://farmasousa.vercel.app");
+  });
+
+  it("depois vem a Single e a Impulse, com a galeria dos trabalhos de cliente", () => {
+    expect(jobs.map((j) => j.company)).toEqual(["BarrosSoftware", "Single Software", "Impulse Business Solutions"]);
+    const gallery = jobs[2].gallery ?? [];
     expect(gallery.map((g) => g.title)).toEqual(["CRM Impulse", "Site EasyData", "Lojas Tem Jeito"]);
-    for (const g of gallery) expect(publicFile(g.src), g.src).toBe(true);
+    for (const g of gallery) expect(publicFile(g.src!), g.src).toBe(true);
   });
 
   it("carreira começa na Impulse em nov/2022", () => {

@@ -1,101 +1,159 @@
+import { ArrowUpRight, CaretDoubleUp, CheckSquare } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
-import { jobs, type Job } from "@/data/experience";
-import { BulletList, Section, TagList } from "./ui";
+import { Fragment } from "react";
+import { education, jobs, languages, type Job } from "@/data/experience";
+import { SectionHead, Slots, Trail } from "./kit";
+import { Reveal } from "./reveal";
 
 export function ExperienceTimeline() {
   return (
-    <Section
-      id="experiencia"
-      eyebrow="Carreira"
-      title="Experiência profissional"
-      intro="Quase 4 anos construindo produtos web. Na Single Software, entrei como Júnior e fui promovido a Pleno."
-    >
-      <ol className="grid gap-10 border-l-2 border-line pl-6 sm:pl-10">
+    <section id="experiencia" aria-labelledby="experiencia-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-24 md:py-36">
+      <SectionHead id="experiencia-titulo" title="Missões">
+        Quatro anos construindo produtos web. Hoje toco a minha própria empresa, a BarrosSoftware.
+      </SectionHead>
+
+      <ol className="mx-auto mt-14 max-w-[920px]">
         {jobs.map((job) => (
-          <li key={job.id} className="relative">
-            <span
-              aria-hidden
-              className={`absolute -left-[33px] top-6 size-4 border-2 border-accent sm:-left-[49px] ${
-                job.current ? "bg-accent" : "bg-bg"
-              }`}
-            />
-            <JobCard job={job} />
+          <li key={job.id}>
+            <Trail />
+            <Reveal className="pixel-box p-5 sm:p-8 md:p-12">
+              <JobPanel job={job} />
+            </Reveal>
           </li>
         ))}
+        <li>
+          <Trail />
+          <Reveal className="pixel-box p-5 sm:p-8 md:p-12">
+            <EducationPanel />
+          </Reveal>
+        </li>
       </ol>
-    </Section>
+    </section>
   );
 }
 
-function JobCard({ job }: { job: Job }) {
+function JobPanel({ job }: { job: Job }) {
+  // Galeria sempre em fileiras completas: pares em 2x2, trios em linha.
+  const pairs = (job.gallery?.length ?? 0) % 2 === 0;
   return (
-    <article className="pixel-box p-5 sm:p-7">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-pixel text-2xl leading-tight sm:text-3xl">{job.company}</h3>
-        <p className="font-mono text-sm text-muted">{job.period}</p>
+    <article className="flex flex-col items-center text-center">
+      <header className="flex flex-col items-center">
+        <p className="flex items-center gap-2 font-pixel text-[13px] uppercase text-text">
+          {job.current ? (
+            <span aria-hidden className="blink size-3 bg-red" />
+          ) : (
+            <CheckSquare size={18} weight="fill" className="text-red" aria-hidden />
+          )}
+          {job.current ? "Missão em andamento" : "Missão concluída"}
+        </p>
+        <h3 className="mt-4 font-pixel uppercase leading-none text-text text-balance [overflow-wrap:anywhere] text-[clamp(28px,5vw,52px)]">
+          {job.company}
+        </h3>
+        <p className="mt-4 flex flex-col items-center gap-1 text-[19px] text-muted sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3">
+          <span>{job.period}</span>
+          {job.team && <span>{job.team}</span>}
+          <span>{job.location}</span>
+        </p>
+        {job.href && (
+          <a href={job.href} target="_blank" rel="noreferrer" className="pixel-btn mt-6 min-h-[46px]" data-variant="primary">
+            Visitar o site
+            <ArrowUpRight size={18} weight="bold" aria-hidden />
+          </a>
+        )}
       </header>
-      <p className="mt-1 text-sm text-muted">
-        {job.team ? `${job.team} · ` : ""}
-        {job.location}
-      </p>
 
-      <ol className="mt-6 grid gap-7">
-        {job.roles.map((role) => (
-          <li key={role.title} data-role={role.title}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h4 className="text-lg font-semibold text-text">{role.title}</h4>
-              {role.end === null && (
-                <span className="border-2 border-accent px-2 py-0.5 font-mono text-[11px] text-accent-text">
-                  Atual
+      <div className="mt-10 w-full">
+        {job.roles.map((r, i) => (
+          <Fragment key={r.title}>
+            {i > 0 && (
+              <div aria-hidden className="my-10 flex items-center gap-4">
+                <span className="h-[2px] flex-1 bg-line" />
+                <span className="flex items-center gap-2 font-pixel text-[14px] uppercase text-red">
+                  <CaretDoubleUp size={16} weight="bold" />
+                  Level up
                 </span>
-              )}
-              <span className="font-mono text-xs text-muted">{role.period}</span>
+                <span className="h-[2px] flex-1 bg-line" />
+              </div>
+            )}
+            <div>
+              <h4 className="font-pixel text-[20px] uppercase leading-tight text-text text-balance md:text-[22px]">{r.title}</h4>
+              <p className="mt-2 text-[19px] text-red">{r.period}</p>
+              <ul className="mx-auto mt-6 grid max-w-[64ch] gap-3 text-left text-[20px] leading-[1.4] text-text md:text-[21px]">
+                {r.bullets.map((b) => (
+                  <li key={b} className="flex gap-3">
+                    <span aria-hidden className="mt-[0.6em] size-[6px] shrink-0 bg-red" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="mt-3">
-              <BulletList items={role.bullets} />
-            </div>
-          </li>
+          </Fragment>
         ))}
-      </ol>
-
-      <div className="mt-6">
-        <TagList items={job.stack} />
       </div>
 
+      <Slots label="Stack" items={job.stack} className="mt-10" />
+
       {job.gallery && (
-        <div className="mt-7 border-t-2 border-line pt-5">
-          <h4 className="font-pixel text-lg">Trabalhos para clientes</h4>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-3">
-            {job.gallery.map((g) => (
-              <li key={g.src}>
-                <figure>
-                  <div className="relative aspect-[16/10] overflow-hidden border-2 border-line bg-panel-2">
-                    <Image
-                      src={g.src}
-                      alt={`Tela do projeto ${g.title}`}
-                      fill
-                      sizes="(min-width: 640px) 300px, 100vw"
-                      className="object-cover object-top"
-                    />
-                  </div>
-                  <figcaption className="mt-2">
-                    <span className="block font-semibold text-text">
-                      {g.href ? (
-                        <a href={g.href} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-accent-text">
-                          {g.title}
-                        </a>
-                      ) : (
-                        g.title
-                      )}
-                    </span>
-                    <span className="text-sm leading-snug text-muted">{g.caption}</span>
-                  </figcaption>
-                </figure>
+        <ul className={`mt-10 grid w-full gap-4 ${pairs ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+          {job.gallery.map((g) => {
+            const body = (
+              <>
+                <span className="relative block aspect-[16/10] overflow-clip bg-panel-2">
+                  <Image
+                    src={g.src}
+                    alt={`Tela do projeto ${g.title}`}
+                    fill
+                    sizes={pairs ? "(min-width: 920px) 410px, (min-width: 640px) 45vw, 100vw" : "(min-width: 920px) 270px, (min-width: 640px) 30vw, 100vw"}
+                    className="object-cover object-top"
+                  />
+                </span>
+                <span className="block px-3 pt-3 font-pixel text-[14px] uppercase text-text">{g.title}</span>
+                <span className="block px-3 pb-3 pt-1 text-[18px] leading-snug text-muted">{g.caption}</span>
+              </>
+            );
+            const frame = "block h-full border-2 border-line bg-panel text-center";
+            return (
+              <li key={g.title}>
+                {g.href ? (
+                  <a href={g.href} target="_blank" rel="noreferrer" className={`${frame} hover:border-red focus-visible:border-red`}>
+                    {body}
+                  </a>
+                ) : (
+                  <div className={frame}>{body}</div>
+                )}
               </li>
-            ))}
-          </ul>
-        </div>
+            );
+          })}
+        </ul>
       )}
+    </article>
+  );
+}
+
+function EducationPanel() {
+  return (
+    <article className="flex flex-col items-center text-center">
+      <p className="flex items-center gap-2 font-pixel text-[13px] uppercase text-text">
+        <CheckSquare size={18} weight="fill" className="text-red" aria-hidden />
+        Missão concluída
+      </p>
+      <h3 className="mt-4 font-pixel uppercase leading-none text-text text-balance text-[clamp(24px,4vw,40px)]">
+        {education.course}
+      </h3>
+      <p className="mt-4 flex flex-col items-center gap-1 text-[19px] text-muted sm:flex-row sm:gap-x-3">
+        <span>{education.school}</span>
+        <span>{education.period}</span>
+      </p>
+      <p className="mx-auto mt-6 max-w-[56ch] text-[20px] leading-[1.4] text-text md:text-[21px]">{education.summary}</p>
+
+      <ul aria-label="Idiomas" className="mt-8 grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+        {languages.map((l) => (
+          <li key={l.name} className="border-2 border-line bg-panel-2 p-4">
+            <span className="block font-pixel text-[16px] uppercase text-text">{l.name}</span>
+            <span className="mt-1 block text-[18px] text-muted">{l.level}</span>
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }

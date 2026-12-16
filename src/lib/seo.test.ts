@@ -20,13 +20,13 @@ describe("siteUrl", () => {
 describe("structuredData", () => {
   const data = structuredData("https://bruno.dev");
   const person = data["@graph"].find((n) => n["@type"] === "Person")!;
-  it("descreve a pessoa com cargo e perfis, sem empresa atual", () => {
+  it("descreve a pessoa com cargo, perfis e empresa atual", () => {
     expect(person).toMatchObject({
       name: "Bruno Andrade",
-      jobTitle: "Desenvolvedor Front-end Pleno",
+      jobTitle: "Desenvolvedor Full-stack Pleno",
       url: "https://bruno.dev",
     });
-    expect(person.worksFor).toBeUndefined();
+    expect(person.worksFor).toEqual({ "@type": "Organization", name: "BarrosSoftware" });
     expect(person.sameAs).toEqual(
       expect.arrayContaining(["https://github.com/Bruno-Andrade49", "https://www.linkedin.com/in/brunoandrade-386b331b6"]),
     );
@@ -47,12 +47,12 @@ describe("rotas de metadados", () => {
   });
   it("sitemap e robots usam URLs absolutas", () => {
     const urls = sitemap().map((e) => e.url);
-    expect(urls).toEqual(["http://localhost:3000/", "http://localhost:3000/jogo"]);
+    expect(urls).toEqual(["http://localhost:3000/"]);
     expect(robots().sitemap).toBe("http://localhost:3000/sitemap.xml");
   });
   it("manifest tem nome, cores e ícones", () => {
     const m = manifest();
-    expect(m.name).toBe("Bruno Andrade | Desenvolvedor Front-end");
+    expect(m.name).toBe("Bruno Andrade | Desenvolvedor Full-stack");
     expect(m.icons?.length).toBeGreaterThanOrEqual(2);
     expect(m.lang).toBe("pt-BR");
   });

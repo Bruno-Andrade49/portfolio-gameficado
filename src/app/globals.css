@@ -39,7 +39,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jersey);
   --font-mono: var(--font-geist-mono);
   --font-pixel: var(--font-pixelify);
 }
@@ -51,7 +51,7 @@ body {
 }
 
 body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-jersey), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -130,19 +130,6 @@ body {
   }
 }
 
-.crt::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--scanline) 0 1px,
-    transparent 1px 3px
-  );
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     transition: background-color 200ms ease;
@@ -155,9 +142,6 @@ body {
   }
   .pop-in {
     animation: pop-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .slide-up {
-    animation: slide-up 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
@@ -172,9 +156,395 @@ body {
     transform: scale(0.96) translateY(8px);
   }
 }
-@keyframes slide-up {
+
+/* ========================================================================== */
+/* Site (home).                                                               */
+/* ========================================================================== */
+
+:root {
+  --s-bg: #0b0b0c;
+  --s-fg: #edece8;
+  --s-fg-2: #a3a29d;
+  --s-line: rgb(237 236 232 / 0.14);
+  --s-red: #ff4b30;
+  --s-red-fill: #d3311c;
+  --gutter: clamp(20px, 4vw, 64px);
+
+  /* Curvas do Emil Kowalski */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme="light"] {
+  --s-bg: #e4e4e0;
+  --s-fg: #0d0d0e;
+  --s-fg-2: #4b4b47;
+  --s-line: rgb(13 13 14 / 0.16);
+  --s-red: #c42a15;
+  --s-red-fill: #c42a15;
+}
+
+@theme inline {
+  --color-ink: var(--s-bg);
+  --color-fg: var(--s-fg);
+  --color-fg-2: var(--s-fg-2);
+  --color-hair: var(--s-line);
+  --color-red: var(--s-red);
+  --color-red-fill: var(--s-red-fill);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Cor de cada fase: título, trilha, blocos e barra de progresso mudam conforme a rolagem. */
+:is(#inicio, [data-phase="inicio"], #tcc, [data-phase="tcc"]) {
+  --phase: var(--s-red-fill);
+}
+:is(#sobre, [data-phase="sobre"]) {
+  --phase: #3f9467;
+}
+:is(#experiencia, [data-phase="experiencia"]) {
+  --phase: #c8792f;
+}
+:is(#projetos, [data-phase="projetos"]) {
+  --phase: #3a78bd;
+}
+:is(#competencias, [data-phase="competencias"]) {
+  --phase: #b39a2c;
+}
+:is(#contato, [data-phase="contato"]) {
+  --phase: #8a56b8;
+}
+
+/* Bloco de jogo: luz em cima e à esquerda, sombra embaixo e à direita. */
+.voxel {
+  background: var(--phase);
+  box-shadow:
+    inset 4px 4px 0 rgb(255 255 255 / 0.28),
+    inset -4px -4px 0 rgb(0 0 0 / 0.3);
+}
+
+/* Chão do rodapé: fileira de blocos de ponta a ponta, centrada no eixo. */
+.ground {
+  --b: 40px;
+  height: var(--b);
+  border-top: 4px solid var(--s-red-fill);
+  background:
+    linear-gradient(to right, var(--line) 0 2px, transparent 2px) calc(50% + var(--b) / 2) 0 / var(--b) 100%,
+    linear-gradient(to bottom, rgb(255 255 255 / 0.1) 0 4px, transparent 4px),
+    var(--panel-2);
+}
+
+/* HUD fixo: entra e sai em degraus. */
+.hud-float {
+  transition:
+    opacity 160ms steps(3),
+    translate 160ms steps(3);
+}
+.hud-float[data-show="false"] {
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+}
+
+/* Com o boneco solto, quem ocupa o rodapé é ele. */
+html[data-buddy="on"] .footer-hero {
+  visibility: hidden;
+}
+@media print {
+  .buddy {
+    display: none;
+  }
+}
+
+/* Barra de rolagem colorida, em bloco. */
+html:has(.site)::-webkit-scrollbar {
+  width: 14px;
+}
+html:has(.site)::-webkit-scrollbar-track {
+  background: var(--panel);
+  border-left: 2px solid var(--line);
+}
+html:has(.site)::-webkit-scrollbar-thumb {
+  border-left: 2px solid var(--line);
+  background: var(--s-red-fill);
+  box-shadow:
+    inset 5px 3px 0 rgb(255 255 255 / 0.25),
+    inset -3px -3px 0 rgb(0 0 0 / 0.3);
+}
+html:has(.site)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--s-red);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.site) {
+    scrollbar-color: var(--s-red-fill) var(--panel);
+  }
+}
+
+html:has(.site) {
+  background: var(--s-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site {
+  background: var(--s-bg);
+  color: var(--s-fg);
+  font-family: var(--font-jersey), system-ui, sans-serif;
+  /* A Jersey só tem um peso: nada de negrito falso. */
+  font-synthesis: none;
+  font-size: 21px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site ::selection {
+  background: var(--s-red-fill);
+  color: #fff;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--s-red);
+  outline-offset: 3px;
+}
+
+/* Grão: só num pseudo-elemento fixo, nunca em containers que rolam. */
+.site::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] .site::after {
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+}
+
+/* Tipografia ---------------------------------------------------------------- */
+
+/* Títulos em fonte de jogo, com sombra dura de título de arcade. */
+.t-game {
+  font-family: var(--font-pixelify), monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.9;
+  font-variant-ligatures: none;
+  text-shadow: 0.06em 0.06em 0 var(--phase, var(--s-red-fill));
+}
+
+.t-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Máscara de linha: o filho sobe de dentro dela. */
+.line-mask {
+  overflow-x: visible;
+  overflow-y: clip;
+  overflow-clip-margin: 0.06em;
+}
+
+/* Header ---------------------------------------------------------------------- */
+
+.site-header {
+  transition: transform 320ms var(--ease-out);
+}
+.site-header[data-hidden="true"] {
+  transform: translateY(-120%);
+}
+
+/* Abas do menu: a seção atual acende na cor da fase, com um bloco embaixo. */
+.nav-tab {
+  color: var(--muted);
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms steps(2);
+}
+.nav-tab:is(:hover, :focus-visible) {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.nav-tab[aria-current] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--phase) 22%, var(--panel));
+  box-shadow: inset 0 -5px 0 var(--phase);
+}
+
+/* Preloader ------------------------------------------------------------------- */
+
+.preloader {
+  display: none;
+}
+.preload .preloader {
+  display: flex;
+}
+/* Se o JS não chegar, o preloader some sozinho. */
+.preload:not(.hydrated) .preloader {
+  animation: preloader-fallback 300ms ease 6s forwards;
+}
+@keyframes preloader-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Estado inicial do hero antes do JS (só com movimento liberado). */
+.motion .hero-char {
+  transform: translateY(102%);
+}
+.motion .hero-fade {
+  opacity: 0;
+}
+.motion:not(.hydrated) .hero-char,
+.motion:not(.hydrated) .hero-fade {
+  animation: hero-fallback 1ms linear 5s forwards;
+}
+@keyframes hero-fallback {
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.site .pixel-btn {
+  text-transform: uppercase;
+}
+
+/* Menu de pausa (celular e tablet) */
+.pause-menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  background: var(--s-bg);
+  color: var(--s-fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html:has(.pause-menu[open]) {
+  overflow: hidden;
+}
+
+/* Seleção de fase */
+.stage-tile img,
+.stage-tile [data-art] {
+  opacity: 0.5;
+  transition: opacity 160ms ease;
+}
+.stage-tile[aria-selected="true"] {
+  border-color: var(--s-red);
+  box-shadow: 0 0 0 2px var(--s-red);
+}
+.stage-tile[aria-selected="true"] :is(img, [data-art]),
+.stage-tile:focus-visible :is(img, [data-art]) {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage-tile:hover :is(img, [data-art]) {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Troca de canal: a imagem abre a partir da linha do meio, como um tubo ligando. */
+  .channel {
+    animation: channel 320ms var(--ease-out);
+  }
+  .pause-menu[open] {
+    animation: pause-in 220ms var(--ease-out);
+  }
+  .preloader-hero {
+    animation: preloader-hop 0.7s steps(4) infinite alternate;
+  }
+  /* O personagem pula quando alguém aponta para "Jogar de novo". */
+  footer:has([data-replay]:is(:hover, :focus-visible)) .footer-hero {
+    animation: footer-jump 0.5s steps(6) infinite alternate;
+  }
+  .pixel-eye {
+    animation: pixel-blink 4.2s steps(1) infinite;
+  }
+}
+@keyframes channel {
+  from {
+    clip-path: inset(49% 0);
+    filter: brightness(2.4);
+  }
+}
+@keyframes pause-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+  }
+}
+@keyframes preloader-hop {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes footer-jump {
+  to {
+    transform: translateY(-24px);
+  }
+}
+@keyframes pixel-blink {
+  96% {
+    opacity: 0;
+  }
+}
+
+/* Troca de texto com blur curto (botão copiar). */
+.swap {
+  display: inline-grid;
+}
+.swap > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease,
+    transform 200ms var(--ease-out);
+}
+.swap > span[data-on="false"] {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(4px);
+}
+
+/* Troca de tema: o navegador anima um círculo a partir do botão (via JS). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    transition-duration: 0ms !important;
+  }
+  .swap > span {
+    transition: opacity 150ms ease !important;
   }
 }

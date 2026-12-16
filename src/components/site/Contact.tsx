@@ -1,59 +1,53 @@
-import {
-  DownloadSimple,
-  Envelope,
-  GithubLogo,
-  LinkedinLogo,
-  WhatsappLogo,
-} from "@phosphor-icons/react/dist/ssr";
-import type { Icon } from "@phosphor-icons/react";
 import { GITHUB_USER, profile } from "@/data/profile";
-import { Section } from "./ui";
+import { CopyEmail } from "./CopyEmail";
+import { SectionHead } from "./kit";
+import { Reveal } from "./reveal";
 
-type Channel = { href: string; label: string; value: string; icon: Icon; external: boolean };
+type Channel = { href: string; label: string; value: string; external: boolean; download?: boolean };
+
+const strip = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "");
 
 export function Contact() {
   const channels: Channel[] = [];
-  if (profile.email)
-    channels.push({ href: `mailto:${profile.email}`, label: "E-mail", value: profile.email, icon: Envelope, external: false });
+  if (profile.email) channels.push({ href: `mailto:${profile.email}`, label: "E-mail", value: profile.email, external: false });
   if (profile.whatsapp)
-    channels.push({ href: profile.whatsapp, label: "WhatsApp", value: profile.phone ?? "Conversar", icon: WhatsappLogo, external: true });
-  if (profile.linkedin)
-    channels.push({
-      href: profile.linkedin,
-      label: "LinkedIn",
-      value: profile.linkedin.replace(/^https?:\/\/(www\.)?/, ""),
-      icon: LinkedinLogo,
-      external: true,
-    });
-  channels.push({ href: profile.github, label: "GitHub", value: `github.com/${GITHUB_USER}`, icon: GithubLogo, external: true });
+    channels.push({ href: profile.whatsapp, label: "WhatsApp", value: profile.phone ?? strip(profile.whatsapp), external: true });
+  if (profile.linkedin) channels.push({ href: profile.linkedin, label: "LinkedIn", value: strip(profile.linkedin), external: true });
+  channels.push({ href: profile.github, label: "GitHub", value: `github.com/${GITHUB_USER}`, external: true });
+  if (profile.resume) channels.push({ href: profile.resume, label: "Currículo", value: "Baixar PDF", external: false, download: true });
 
   return (
-    <Section
-      id="contato"
-      eyebrow="Contato"
-      title="Vamos conversar?"
-      intro="Estou aberto a novas oportunidades e projetos desafiadores. O jeito mais rápido de falar comigo é por e-mail ou WhatsApp."
-    >
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {channels.map(({ href, label, value, icon: ChannelIcon, external }) => (
-          <li key={label}>
-            <a
-              href={href}
-              {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-              className="pixel-box group flex h-full flex-col gap-3 p-5 transition-colors hover:border-muted"
-            >
-              <ChannelIcon size={28} weight="bold" className="text-accent-text" />
-              <span>
-                <span className="block font-semibold text-text">{label}</span>
-                <span className="block break-all text-sm text-muted group-hover:text-text">{value}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a href={profile.resume} download className="pixel-btn mt-8" data-variant="primary">
-        <DownloadSimple size={18} weight="bold" /> Baixar currículo em PDF
-      </a>
-    </Section>
+    <section id="contato" aria-labelledby="contato-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-24 md:py-36">
+      <SectionHead id="contato-titulo" title="Próxima fase?">
+        Estou aberto a novas oportunidades e projetos desafiadores. O jeito mais rápido de falar comigo é por e-mail ou WhatsApp.
+      </SectionHead>
+
+      <Reveal className="pixel-box mx-auto mt-14 max-w-[640px] p-3 sm:p-5">
+        <ul className="divide-y-2 divide-line">
+          {channels.map((c) => (
+            <li key={c.label}>
+              <a
+                href={c.href}
+                {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                {...(c.download ? { download: true } : {})}
+                className="group flex min-h-[60px] flex-col justify-center gap-1 px-3 py-3 hover:bg-panel-2 focus-visible:bg-panel-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <span className="flex items-center gap-3">
+                  <span aria-hidden className="w-4 text-red opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+                    ▶
+                  </span>
+                  <span className="font-pixel text-[20px] uppercase text-text">{c.label}</span>
+                </span>
+                <span className="pl-7 text-[18px] text-muted [overflow-wrap:anywhere] sm:pl-0 sm:text-right">{c.value}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        {profile.email && <CopyEmail email={profile.email} />}
+      </div>
+    </section>
   );
 }

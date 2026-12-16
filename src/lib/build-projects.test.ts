@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ShowcaseEntry } from "@/data/projects";
-import { buildProjects, sortByDate } from "./build-projects";
+import { buildProjects } from "./build-projects";
 import type { Repo } from "./github";
 
 const repo = (name: string, over: Partial<Repo> = {}): Repo => ({
@@ -97,14 +97,33 @@ describe("buildProjects", () => {
   });
 });
 
-describe("sortByDate", () => {
-  it("ordena do mais antigo para o mais novo sem mutar a lista", () => {
-    const list = buildProjects(
-      [repo("novo", { created_at: "2026-01-01T12:00:00Z" }), repo("velho", { created_at: "2021-01-01T12:00:00Z" })],
-      [entry("novo"), entry("velho")],
+describe("buildProjects com trabalhos externos", () => {
+  it("não consulta o GitHub e monta o projeto a partir de external", () => {
+    const out = buildProjects(
+      [],
+      [
+        entry("Loja-X", {
+          category: "fullstack",
+          featured: true,
+          external: { date: "2026-11-15T12:00:00Z", image: "/projects/x.jpg", url: "https://x.dev" },
+        }),
+        entry("sem-print", { external: { date: "2026-11-15T12:00:00Z" } }),
+      ],
       assets,
     );
-    expect(sortByDate(list).map((p) => p.slug)).toEqual(["velho", "novo"]);
-    expect(list.map((p) => p.slug)).toEqual(["novo", "velho"]);
+    expect(out[0]).toMatchObject({
+      slug: "loja-x",
+      images: ["/projects/x.jpg"],
+      cover: "/projects/x.jpg",
+      liveUrl: "https://x.dev",
+      repoUrl: null,
+      language: null,
+      stars: 0,
+      featured: true,
+      category: "fullstack",
+      date: "2026-11-15T12:00:00Z",
+      year: 2026,
+    });
+    expect(out[1]).toMatchObject({ images: [], cover: "", liveUrl: null });
   });
 });

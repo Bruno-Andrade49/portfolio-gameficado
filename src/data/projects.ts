@@ -1,13 +1,13 @@
-// Vitrine curada: só os repositórios listados aqui aparecem no site e no jogo.
+// Vitrine curada: só os repositórios listados aqui aparecem no site.
 
-export type ProjectCategory = "frontend" | "backend";
+export type ProjectCategory = "frontend" | "backend" | "fullstack";
 
 export type World = {
   id: number;
   name: string;
   years: string;
   intro: string;
-  /** Cor da ilha no mundo 3D. */
+  /** Cor do mundo. */
   color: string;
   match: (year: number) => boolean;
 };
@@ -65,10 +65,56 @@ export type ShowcaseEntry = {
   highlights?: string[];
   badge?: string;
   featured?: boolean;
+  /** Trabalho de cliente que não depende do GitHub: `repo` vira só o slug. */
+  external?: { date: string; image?: string; url?: string };
 };
 
-/** Ordem aqui = ordem na home. O jogo reordena por data. */
+/** Ordem aqui = ordem na home. */
 export const showcase: ShowcaseEntry[] = [
+  {
+    repo: "barros-software",
+    title: "BarrosSoftware",
+    summary:
+      "Site da minha empresa: um campo de partículas simulado na GPU atravessa a página e muda de forma a cada seção. Os projetos são cadastrados num painel próprio.",
+    tags: ["Next.js", "Three.js", "GSAP", "Supabase", "Tailwind"],
+    category: "fullstack",
+    featured: true,
+    external: { date: "2026-11-15T12:00:00Z", image: "/projects/barros/barros-software.jpg", url: "https://barrossoftware.com.br" },
+  },
+  {
+    repo: "malu-cookies",
+    title: "Malu Cookies",
+    summary:
+      "Loja online de cookies artesanais: a pessoa monta a caixinha e o pedido sai pronto no WhatsApp. A dona cuida de produtos, estoque e pedidos num painel próprio.",
+    highlights: [
+      "Estoque ao vivo, descontado de forma atômica no banco",
+      "Painel para produtos, fotos, estoque e pedidos",
+      "Hero animado com GSAP e ScrollTrigger",
+    ],
+    tags: ["Next.js", "React", "Supabase", "Tailwind", "GSAP"],
+    category: "fullstack",
+    featured: true,
+    external: { date: "2026-11-15T12:00:00Z", image: "/projects/barros/malu-cookies.jpg", url: "https://www.malucookies.com.br" },
+  },
+  {
+    repo: "conecta",
+    title: "Conecta",
+    summary:
+      "Site da produtora Conecta: vídeo, design, fotografia e cobertura de eventos, com uma linha do tempo inspirada em software de edição.",
+    tags: ["Vue", "Vite", "Tailwind"],
+    category: "frontend",
+    featured: true,
+  },
+  {
+    repo: "farmasousa",
+    title: "FarmaSousa",
+    summary:
+      "Site da farmácia de Cabaceiras, com objetos 3D, fotos reais da loja e pedido rápido pelo WhatsApp.",
+    tags: ["Vite", "TypeScript", "Three.js", "GSAP"],
+    category: "frontend",
+    featured: true,
+    external: { date: "2026-11-15T12:00:00Z", image: "/projects/barros/farmasousa.jpg", url: "https://farmasousa.vercel.app" },
+  },
   {
     repo: "bruno-financas",
     title: "Bruno Finanças",
@@ -83,15 +129,6 @@ export const showcase: ShowcaseEntry[] = [
     title: "CliniqAI",
     summary: "Plataforma para médicos gerenciarem seus pacientes clínicos em um só lugar.",
     tags: ["Nuxt", "Vue", "Supabase", "Tailwind"],
-    category: "frontend",
-    featured: true,
-  },
-  {
-    repo: "conecta",
-    title: "Conecta",
-    summary:
-      "Landing page criada para divulgar o trabalho de amigos com vídeo, design e fotografia.",
-    tags: ["Vue", "Vite", "Tailwind"],
     category: "frontend",
     featured: true,
   },

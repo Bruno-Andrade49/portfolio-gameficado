@@ -1,0 +1,73 @@
+<h2>Roteiro do vídeo: rascunho 1</h2>
+<p class="subtitle">Horizontal (16:9) para o LinkedIn. Duração em torno de 40 segundos (meu palpite). Tema escuro, com a identidade do site: Pixelify, vermelho e cards com sombra sólida.</p>
+
+<style>
+  .sb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 18px; }
+  .scene { border: 2px solid #3b343e; background: #18151a; color: #f2ece6; }
+  .frame { aspect-ratio: 16/9; background: #0f0d0e; position: relative; overflow: hidden; border-bottom: 2px solid #3b343e; padding: 10px; font-family: "Courier New", monospace; }
+  .px { font-family: "Courier New", monospace; font-weight: 700; letter-spacing: 1px; }
+  .red { color: #f0645a; } .muted { color: #aaa1a6; }
+  .box { border: 2px solid #3b343e; background: #221e25; box-shadow: 3px 3px 0 #060406; }
+  .meta { padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  .meta b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .t { color: #aaa1a6; font-size: 12px; }
+  .bar { height: 6px; background: #c8322b; }
+</style>
+
+<div class="sb">
+  <div class="scene">
+    <div class="frame">
+      <div class="red" style="font-size:7px">CAMPINA GRANDE, PB · ▪ DISPONÍVEL</div>
+      <div class="px" style="font-size:15px;margin-top:6px">Bruno Andr<span style="opacity:.25">ade</span></div>
+      <div class="muted" style="font-size:8px;margin-top:4px">Desenvolvedor Front-end Pleno</div>
+      <div style="position:absolute;right:8px;top:12px;width:34%;height:70%;background:#3a2f35;border:2px solid #3b343e"></div>
+    </div>
+    <div class="meta"><span class="t">0 a 6 s</span><b>1. Abertura</b>O nome aparece letra por letra. O cargo sobe suave, o selo "Disponível" pisca e a foto desliza da direita.</div>
+  </div>
+
+  <div class="scene">
+    <div class="frame">
+      <div class="red" style="font-size:7px">CARREIRA</div>
+      <div style="position:absolute;left:14px;top:22px;bottom:8px;width:2px;background:#3b343e"></div>
+      <div class="box" style="position:absolute;left:24px;top:24px;right:10px;height:30%;padding:4px;font-size:8px">Single Software <span class="muted">Júnior → Pleno</span></div>
+      <div class="box" style="position:absolute;left:24px;top:62%;right:10px;height:26%;padding:4px;font-size:8px;opacity:.55">Impulse</div>
+    </div>
+    <div class="meta"><span class="t">6 a 16 s</span><b>2. Carreira</b>A linha do tempo se desenha de cima para baixo. Os cards da Single e da Impulse entram em sequência, destacando a promoção.</div>
+  </div>
+
+  <div class="scene">
+    <div class="frame">
+      <div class="red" style="font-size:7px">PROJETOS</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px">
+        <div class="box" style="height:34px;background:#2a3a5a"></div><div class="box" style="height:34px;background:#1c2730;transform:translateY(4px)"></div><div class="box" style="height:34px;background:#3a1a14;opacity:.6;transform:translateY(8px)"></div>
+        <div class="box" style="height:34px;opacity:.4"></div><div class="box" style="height:34px;opacity:.3"></div><div class="box" style="height:34px;opacity:.2"></div>
+      </div>
+    </div>
+    <div class="meta"><span class="t">16 a 28 s</span><b>3. Projetos</b>Os cards entram em cascata. Depois a câmera passa por 3 projetos com zoom suave nas capas: Bruno Finanças, CliniqAI e BarberShop.</div>
+  </div>
+
+  <div class="scene">
+    <div class="frame">
+      <div class="px" style="font-size:13px;margin-top:10px">Vamos <span style="opacity:.3">conversar?</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px">
+        <div class="box" style="height:26px"></div><div class="box" style="height:26px"></div><div class="box" style="height:26px;opacity:.5"></div><div class="box" style="height:26px;opacity:.2"></div>
+      </div>
+    </div>
+    <div class="meta"><span class="t">28 a 34 s</span><b>4. Contato</b>O título surge palavra por palavra e os 4 canais (e-mail, WhatsApp, LinkedIn, GitHub) aparecem um após o outro.</div>
+  </div>
+
+  <div class="scene">
+    <div class="frame" style="background:#140f12">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,#c8322b 0 6px,transparent 6px 12px);opacity:.12"></div>
+      <div style="position:absolute;left:40%;top:38%;width:14px;height:22px;background:#c8322b"></div>
+      <div style="position:absolute;left:30%;top:66%;width:44px;height:8px;background:#a7973f"></div>
+      <div class="px" style="position:absolute;right:8px;bottom:6px;font-size:9px">BA</div>
+    </div>
+    <div class="meta"><span class="t">34 a 40 s</span><b>5. Surpresa</b>Uma transição em pixels revela o modo jogo: o personagem pulando entre as fases. Fecha com o logo BA e o link do portfólio.</div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:22px">
+  <p class="label">Como eu faria (decisão minha, pode mudar)</p>
+  <p>Monto uma página separada no seu projeto do Framer, só para o vídeo, sem aparecer no menu e sem indexar no Google. Cada cena ocupa a tela inteira em 1920×1080, com os efeitos da aula: texto por letra ou palavra, entrada em cascata e zoom na rolagem. Gravo essa página rolando sozinha, gravo o trecho do jogo no site da Vercel e junto tudo num MP4.</p>
+</div>

@@ -2,15 +2,13 @@
 // fallbackUrl só é usada fora da Vercel; na Vercel a URL de produção é detectada sozinha.
 export const seo = {
   siteName: "Bruno Andrade",
-  title: "Bruno Andrade | Desenvolvedor Front-end",
+  title: "Bruno Andrade | Desenvolvedor Full-stack",
   titleTemplate: "%s | Bruno Andrade",
   description:
-    "Bruno Andrade, desenvolvedor front-end Pleno com foco em Vue 3 e Nuxt. Arquitetura, performance e SSR em plataformas multi-marca de alto tráfego. Disponível para novas oportunidades.",
-  gameTitle: "Modo jogo",
-  gameDescription:
-    "A jornada de Bruno Andrade como dev em um mundo 3D: cada projeto do GitHub é uma fase para explorar.",
+    "Bruno Andrade, desenvolvedor full-stack Pleno com foco em Vue 3 e Nuxt. Arquitetura, performance e SSR em plataformas multi-marca de alto tráfego. Disponível para novas oportunidades.",
   keywords: [
     "Bruno Andrade",
+    "desenvolvedor full-stack",
     "desenvolvedor front-end",
     "desenvolvedor Vue",
     "Nuxt",

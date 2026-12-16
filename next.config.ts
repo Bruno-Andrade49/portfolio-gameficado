@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: "/projetos", destination: "/#projetos", permanent: false }];
+    return [
+      { source: "/projetos", destination: "/#projetos", permanent: false },
+      { source: "/jogo", destination: "/", permanent: false },
+    ];
   },
 };
 
