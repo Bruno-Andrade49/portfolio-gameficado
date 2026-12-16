@@ -2,8 +2,9 @@
 
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { phases } from "@/data/phases";
+import { ACHIEVEMENT_IDS, phases } from "@/data/phases";
 import { profile } from "@/data/profile";
+import { getGame, resetGame } from "@/lib/game";
 import { MQ } from "@/lib/motion";
 import { PixelHero } from "./PixelPortrait";
 import { scrollToTarget } from "./SmoothScroll";
@@ -63,7 +64,7 @@ export function SiteFooter() {
       </div>
       <div aria-hidden className="ground" />
 
-      <div className="bg-panel px-[var(--gutter)] pb-24 pt-14 text-text md:pt-20">
+      <div className="bg-panel px-[var(--gutter)] pb-[calc(6rem+var(--hud))] pt-14 text-text md:pt-20">
         <p className="t-game text-[clamp(38px,8vw,96px)]">{over ? "Fim de jogo" : "Continuar?"}</p>
         <p aria-hidden className="mt-6 font-mono text-[40px] font-semibold leading-none text-accent-text md:text-[56px]">
           {count}
@@ -72,7 +73,11 @@ export function SiteFooter() {
         <button
           type="button"
           data-replay
-          onClick={() => scrollToTarget(0)}
+          onClick={() => {
+            // Com o jogo zerado, jogar de novo recomeça as conquistas.
+            if (getGame().done.length === ACHIEVEMENT_IDS.length) resetGame();
+            scrollToTarget(0);
+          }}
           className="pixel-btn mt-8 min-h-[52px] !px-6 !text-[17px]"
           data-variant="primary"
         >

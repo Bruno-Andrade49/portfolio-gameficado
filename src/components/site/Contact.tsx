@@ -17,7 +17,7 @@ export function Contact() {
   if (profile.resume) channels.push({ href: profile.resume, label: "Currículo", value: "Baixar PDF", external: false, download: true });
 
   return (
-    <section id="contato" aria-labelledby="contato-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-24 md:py-36">
+    <section id="contato" aria-labelledby="contato-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="contato-titulo" title="Próxima fase?">
         Estou aberto a novas oportunidades e projetos desafiadores. O jeito mais rápido de falar comigo é por e-mail ou WhatsApp.
       </SectionHead>

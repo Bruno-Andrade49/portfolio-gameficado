@@ -2,8 +2,10 @@
 
 import { PersonSimple, PersonSimpleRun } from "@phosphor-icons/react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { ACHIEVEMENT_IDS } from "@/data/phases";
 import { canReach, clamp, crossed, freeZones, GRAVITY, jump, nearest, type Ledge, type Zone } from "@/lib/buddy";
-import { ACHIEVEMENT_EVENT, MQ, onIntro, PHASE_EVENT } from "@/lib/motion";
+import { ACHIEVEMENT_EVENT, getGame } from "@/lib/game";
+import { MQ, onIntro, PHASE_EVENT } from "@/lib/motion";
 import { drawFrame, FRAME_H, FRAME_W, SIT_DROP, type Frame } from "./PixelPortrait";
 
 /* Ligado ou pausado: preferência do visitante, guardada entre visitas. */
@@ -140,14 +142,22 @@ function textSpots(el: Element): Spot[] {
 }
 let canvasCtx: CanvasRenderingContext2D | null = null;
 
+/**
+ * Modo compacto (abaixo de 1024px): a barra do jogo tem um palco, `[data-buddy-slot]`, que é a casa dele.
+ * Nesse modo o limite de baixo da tela é o topo da barra, e não o fim da janela.
+ */
+const stageEl = () => document.querySelector<HTMLElement>("[data-buddy-slot]");
+const isCompact = () => (stageEl()?.getBoundingClientRect().width ?? 0) > 0;
+const bottomLimit = () => (isCompact() ? (document.querySelector("[data-hud-bar]")?.getBoundingClientRect().top ?? window.innerHeight) : window.innerHeight);
+
 /** Navegadores antigos não têm checkVisibility: ali vale só o tamanho do elemento. */
 const visible = (el: Element) => el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
 
 /** Tudo o que ele não deve cobrir: os textos na tela e o que estiver marcado com data-avoid. */
-function findText() {
+function findText(bottom: number) {
   const boxes: Box[] = [];
   const add = (r: DOMRect, trim: number, el: Element | null) => {
-    if (r.width > 2 && r.bottom > 0 && r.top < window.innerHeight) {
+    if (r.width > 2 && r.bottom > 0 && r.top < bottom) {
       boxes.push({ el, top: r.top + r.height * trim, bottom: r.bottom - r.height * trim, left: r.left, right: r.right });
     }
   };
@@ -155,7 +165,7 @@ function findText() {
   for (const part of document.querySelectorAll("main > *, main > * > *, footer")) {
     const b = part.getBoundingClientRect();
     if (part.parentElement?.matches("main") && part.childElementCount) continue;
-    if (b.bottom < 0 || b.top > window.innerHeight) continue;
+    if (b.bottom < 0 || b.top > bottom) continue;
     const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       if (!walker.currentNode.nodeValue?.trim()) continue;
@@ -170,15 +180,16 @@ function findText() {
 
 /** Apoios na tela onde ele cabe em pé, com `px` de lado para cada pixel do desenho. */
 function findSpots(px: number): Spot[] {
+  const bottom = bottomLimit();
   const near = (el: Element) => {
     const r = el.getBoundingClientRect();
-    return r.width >= 18 && r.bottom > 0 && r.top < window.innerHeight && visible(el);
+    return r.width >= 18 && r.bottom > 0 && r.top < bottom && visible(el);
   };
   const boxes = [...document.querySelectorAll(BOXES)]
     .filter(near)
     .map((el): Spot => ({ el, dx: 0, dy: 0, width: null, bumps: [], zones: [], top: el.getBoundingClientRect().top }));
   const spots = [...[...document.querySelectorAll(TEXTS)].filter(near).flatMap(textSpots), ...boxes];
-  const texts = findText();
+  const texts = findText(bottom);
   // Meio corpo e uma folga, para não ficar espremido entre dois textos.
   const half = (FRAME_W / 2 - 1) * px + 8;
   const height = FRAME_H * px;
@@ -235,7 +246,8 @@ function Runner() {
     /** Lado de um pixel do desenho: 3px na tela, 2px no celular. */
     let px = 3;
     const size = () => {
-      px = window.innerWidth < 640 ? 2 : 3;
+      // Na barra do celular ele precisa caber: 2px por pixel também no tablet.
+      px = window.innerWidth < 640 || isCompact() ? 2 : 3;
       sprite.style.width = `${FRAME_W * px}px`;
       sprite.style.height = `${FRAME_H * px}px`;
     };
@@ -279,7 +291,22 @@ function Runner() {
       quiet = 9;
     };
 
-    const floor = (): Ledge => ({ top: window.innerHeight, left: 0, right: document.documentElement.clientWidth });
+    /** O chão: o palco da barra no modo compacto (topo da faixa de 4px), ou o rodapé da janela. */
+    const floor = (): Ledge => {
+      const stage = stageEl();
+      const r = stage?.getBoundingClientRect();
+      if (r && r.width > 0) return { top: r.bottom - 4, left: r.left, right: r.right };
+      return { top: window.innerHeight, left: 0, right: document.documentElement.clientWidth };
+    };
+    /** Pulo direto de volta para o palco, sem parar em nenhum apoio no caminho. */
+    let homing = false;
+    const goHome = () => {
+      const f = floor();
+      const at = { x: (f.left + f.right) / 2, y: f.top };
+      armed = null;
+      homing = true;
+      leap(null, at, 14 + Math.abs(at.x - x) * 0.15 + Math.max(0, at.y - y) * 0.02);
+    };
     const ground = () => (spot ? rectOf(spot) : floor());
     const pad = () => 6 * px;
     /** Ponto livre do apoio mais perto de onde ele está. */
@@ -323,6 +350,7 @@ function Runner() {
       const hard = vy > 500;
       spot = on;
       target = null;
+      homing = false;
       rel = x - g.left;
       raised = on ? bumpAt(on, rel) : 0;
       y = g.top - raised;
@@ -353,25 +381,31 @@ function Runner() {
       // O que há em volta pode ter mudado: atualiza as faixas livres de onde ele está.
       const here = spots.find((s) => same(s, spot));
       const g = ground();
-      const zones: Zone[] = spot ? (here?.zones ?? []) : [[pad(), g.right - pad()]];
+      const zones: Zone[] = spot ? (here?.zones ?? []) : [[pad(), g.right - g.left - pad()]];
       const zone = zones.length ? nearest(zones, rel).zone : null;
       const covering = !zone || rel < zone[0] - 2 || rel > zone[1] + 2;
       if (here) spot = here;
 
-      const fits = spots.filter((s) => s !== here && s.top > ceiling() && s.top < window.innerHeight - 8);
+      const compact = isCompact();
+      const bottom = bottomLimit();
+      const fits = spots.filter((s) => s !== here && s.top > ceiling() && s.top < bottom - 8);
       const near = fits.filter((s) => canReach({ x, y }, reachable(s)));
       const fresh = near.filter((s) => !same(s, last));
       let options = fresh.length ? fresh : near;
+      // No palco ele está em casa: só sai para a página de vez em quando. Fora dele, às vezes volta.
+      const home = compact && !spot;
       // Preso no chão sem nada por perto: um pulo maior até o apoio mais próximo.
-      if ((!spot || covering) && !options.length) options = closest(fits);
+      if (!home && (!spot || covering) && !options.length) options = closest(fits);
       // No rodapé ele prefere o chão de blocos e as escadas.
       const stage = fits.filter((s) => s.el.matches("[data-ledge], .ground"));
       if (stage.length && Math.random() < 0.5) options = stage;
 
       const roomy = !!zone && zone[1] - zone[0] > 50;
       const roll = Math.random();
+      if (compact && spot && !covering && roll < 0.18) return goHome();
       // No chão da janela, ou em cima de um texto, ele não fica: volta logo para um apoio livre.
-      if (options.length && (!spot || covering || roll < (roomy ? 0.4 : 0.65))) {
+      const leave = home ? roll < 0.35 : !spot || covering || roll < (roomy ? 0.4 : 0.65);
+      if (options.length && leave) {
         const to = pick(options);
         const l = rectOf(to);
         const free = nearest(to.zones, x - l.left).zone;
@@ -418,16 +452,24 @@ function Runner() {
         x = clamp(x, pad(), width - pad());
         // Pulo com destino atravessa o resto; se passar do ponto, aceita qualquer apoio.
         if (target && y > rectOf(target).top + 60 && vy > 0) target = null;
-        for (const s of target ? [target] : spots) {
+        const bottom = bottomLimit();
+        for (const s of homing ? [] : target ? [target] : spots) {
           const l = rectOf(s);
           const on = x - l.left;
           const top = l.top - bumpAt(s, on);
           const free = target ? x >= l.left && x <= l.right : s.zones.some(([from, to]) => on >= from && on <= to);
-          const hit = vy > 0 && free && l.top > ceiling() - 40 && crossed(prevY, y, s.top - bumpAt(s, on), top);
+          const hit = vy > 0 && free && l.top > ceiling() - 40 && l.top < bottom && crossed(prevY, y, s.top - bumpAt(s, on), top);
           s.top = l.top;
           if (hit) return land(s, l);
         }
-        if (y >= window.innerHeight && vy > 0) land(null, floor());
+        const base = floor();
+        if (y >= base.top && vy > 0) {
+          // Caiu no chão fora do palco: um pulo curto até o centro dele, nunca um teleporte.
+          if (isCompact() && (x < base.left || x > base.right)) {
+            y = base.top;
+            goHome();
+          } else land(null, base);
+        }
         return;
       }
 
@@ -449,6 +491,12 @@ function Runner() {
       const g = ground();
       if (spot && g.right - g.left < 1) gone = true;
       // Rolou para cima: ele se solta e cai no que aparecer. Rolou para baixo: fica na borda da janela.
+      const compact = isCompact();
+      // No celular o apoio saiu da área útil: ele volta direto para o palco, sem procurar outro no meio da leitura.
+      if (compact && spot && (gone || g.top < ceiling() - 30 || g.top > bottomLimit() + 4)) {
+        y = clamp(y, ceiling() - 30, bottomLimit());
+        return goHome();
+      }
       if (gone || g.top < ceiling() - 30) {
         y = Math.max(y, ceiling() - 30);
         last = spot;
@@ -464,7 +512,7 @@ function Runner() {
         if (below) leap(below, reachable(below), 8);
         return;
       }
-      if (g.top > window.innerHeight + 4) {
+      if (spot && g.top > window.innerHeight + 4) {
         last = spot;
         spot = null;
         rel = x;
@@ -519,7 +567,9 @@ function Runner() {
       sprite.style.transform = `scale(${facing * sx}, ${sy})`;
       if (sayFor > 0) {
         const left = clamp(x - bubbleWidth / 2, 8, document.documentElement.clientWidth - bubbleWidth - 8);
-        say.style.transform = `translate(${Math.round(left - x + (FRAME_W / 2) * px)}px, calc(-100% - 8px))`;
+        // Sem espaço em cima (a barra empurra ele para o alto da tela), o balão desce para baixo dele.
+        const below = isCompact() && top - say.offsetHeight - 8 < 8;
+        say.style.transform = `translate(${Math.round(left - x + (FRAME_W / 2) * px)}px, ${below ? `${FRAME_H * px + 8}px` : "calc(-100% - 8px)"})`;
       }
     };
 
@@ -559,10 +609,16 @@ function Runner() {
       told.add(id);
       speak(BY_PHASE[id], 2.6);
     };
-    let wins = 0;
     const onWin = () => {
-      wins++;
-      speak(wins === 4 ? "Zerou, mano! Que bacana!" : pick(WIN), 3.4);
+      // No celular o aviso ocupa o lugar do balão: ele só comemora pulando.
+      if (isCompact()) {
+        sayFor = 0;
+        say.style.visibility = "hidden";
+        quiet = 9;
+        if (mode !== "air" && mode !== "crouch") hop(60);
+        return;
+      }
+      speak(getGame().done.length === ACHIEVEMENT_IDS.length ? "Zerou, mano! Que bacana!" : pick(WIN), 3.4);
     };
     // No rodapé, apontar para "Jogar de novo" faz ele comemorar.
     const onOver = (e: PointerEvent) => {
@@ -571,6 +627,15 @@ function Runner() {
 
     const start = () => {
       root.style.visibility = "visible";
+      // No celular a casa dele é o palco da barra: ele começa ali.
+      if (isCompact()) {
+        const f = floor();
+        x = (f.left + f.right) / 2;
+        y = f.top;
+        rel = x - f.left;
+        mode = "idle";
+        timer = between(0.6, 1.4);
+      }
       before = performance.now();
       raf = requestAnimationFrame(loop);
     };

@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { worlds } from "@/data/projects";
 import type { Project } from "@/lib/projects";
-import { ScrollTrigger, unlock } from "@/lib/motion";
+import { seeProject } from "@/lib/game";
+import { ScrollTrigger } from "@/lib/motion";
 import { Slots } from "./kit";
 import { ProjectLinks } from "./ui";
 
@@ -21,13 +22,13 @@ export function StageSelect({ projects }: { projects: Project[] }) {
   const [current, setCurrent] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const n = projects.length;
-  const visited = useRef(new Set([0]));
 
   const select = (i: number, focus = false) => {
     const next = (i + n) % n;
     setCurrent(next);
-    // Ver cinco projetos rende uma conquista.
-    if (visited.current.add(next).size >= 5) unlock("colecionador");
+    // Ver cinco projetos rende uma conquista. O que já estava aberto entra na conta junto com a primeira escolha.
+    seeProject(projects[current].slug);
+    seeProject(projects[next].slug);
     if (focus) tabs.current[next]?.focus();
     // A altura da seção muda com o projeto: as animações de baixo precisam recalcular.
     requestAnimationFrame(() => ScrollTrigger.refresh());

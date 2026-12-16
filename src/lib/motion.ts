@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
-import type { AchievementId } from "@/data/phases";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, CustomEase);
@@ -54,10 +53,6 @@ export const BLUEPRINT_EVENT = "island:blueprint";
 
 /** Fase (seção) em que o visitante está, anunciada pelo GameHud. */
 export const PHASE_EVENT = "phase";
-
-/** Conquistas do visitante, mostradas pelo GameHud. */
-export const ACHIEVEMENT_EVENT = "achievement";
-export const unlock = (id: AchievementId) => window.dispatchEvent(new CustomEvent(ACHIEVEMENT_EVENT, { detail: id }));
 
 /* Sincronia entre o preloader e a entrada do hero. */
 

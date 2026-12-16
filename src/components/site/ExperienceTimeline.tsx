@@ -7,7 +7,7 @@ import { Reveal } from "./reveal";
 
 export function ExperienceTimeline() {
   return (
-    <section id="experiencia" aria-labelledby="experiencia-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-24 md:py-36">
+    <section id="experiencia" aria-labelledby="experiencia-titulo" className="relative scroll-mt-16 px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="experiencia-titulo" title="Missões">
         Quatro anos construindo produtos web. Hoje toco a minha própria empresa, a BarrosSoftware.
       </SectionHead>
@@ -33,7 +33,8 @@ export function ExperienceTimeline() {
 }
 
 function JobPanel({ job }: { job: Job }) {
-  // Galeria sempre em fileiras completas: pares em 2x2, trios em linha.
+  // Galeria sempre em fileiras completas: pares em 2x2, trios em linha. Abaixo de 640px vira carrossel
+  // que sangra até as bordas do painel (-mx-5 cancela o p-5).
   const pairs = (job.gallery?.length ?? 0) % 2 === 0;
   return (
     <article className="flex flex-col items-center text-center">
@@ -94,7 +95,9 @@ function JobPanel({ job }: { job: Job }) {
       <Slots label="Stack" items={job.stack} className="mt-10" />
 
       {job.gallery && (
-        <ul className={`mt-10 grid w-full gap-4 ${pairs ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
+        <ul
+          className={`-mx-5 mt-10 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory gap-3 overflow-x-auto px-[8%] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:w-full sm:snap-none sm:gap-4 sm:overflow-visible sm:px-0 ${pairs ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
+        >
           {job.gallery.map((g) => {
             const body = (
               <>
@@ -103,7 +106,7 @@ function JobPanel({ job }: { job: Job }) {
                     src={g.src}
                     alt={`Tela do projeto ${g.title}`}
                     fill
-                    sizes={pairs ? "(min-width: 920px) 410px, (min-width: 640px) 45vw, 100vw" : "(min-width: 920px) 270px, (min-width: 640px) 30vw, 100vw"}
+                    sizes={pairs ? "(min-width: 920px) 410px, (min-width: 640px) 45vw, 84vw" : "(min-width: 920px) 270px, (min-width: 640px) 30vw, 84vw"}
                     className="object-cover object-top"
                   />
                 </span>
@@ -113,7 +116,7 @@ function JobPanel({ job }: { job: Job }) {
             );
             const frame = "block h-full border-2 border-line bg-panel text-center";
             return (
-              <li key={g.title}>
+              <li key={g.title} className="w-full shrink-0 snap-center sm:w-auto sm:shrink">
                 {g.href ? (
                   <a href={g.href} target="_blank" rel="noreferrer" className={`${frame} hover:border-red focus-visible:border-red`}>
                     {body}
