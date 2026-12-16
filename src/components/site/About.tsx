@@ -9,7 +9,7 @@ const half = Math.ceil(attributes.length / 2);
 /** Ficha do personagem: retrato no eixo, atributos espelhados e a história em falas. */
 export function About() {
   return (
-    <section id="sobre" aria-labelledby="sobre-titulo" className="relative px-[var(--gutter)] py-24 md:py-36">
+    <section id="sobre" aria-labelledby="sobre-titulo" className="relative px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="sobre-titulo" title="Personagem" />
 
       <Reveal className="pixel-box mx-auto mt-12 max-w-[1080px] p-5 sm:p-8 md:mt-16 lg:p-12">

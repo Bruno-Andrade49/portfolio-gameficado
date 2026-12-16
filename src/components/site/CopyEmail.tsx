@@ -2,7 +2,7 @@
 
 import { Check, Copy } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { unlock } from "@/lib/motion";
+import { unlock } from "@/lib/game";
 
 export function CopyEmail({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);

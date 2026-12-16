@@ -4,7 +4,7 @@ import { Reveal } from "./reveal";
 
 export function Inventory() {
   return (
-    <section id="competencias" aria-labelledby="competencias-titulo" className="relative px-[var(--gutter)] py-24 md:py-36">
+    <section id="competencias" aria-labelledby="competencias-titulo" className="relative px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="competencias-titulo" title="Inventário">
         As ferramentas e práticas que levo para cada projeto.
       </SectionHead>

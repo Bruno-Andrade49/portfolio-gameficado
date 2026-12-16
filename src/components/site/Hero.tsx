@@ -8,7 +8,8 @@ import {
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { attributes, profile } from "@/data/profile";
-import { BLUEPRINT_EVENT, gsap, markSceneReady, MQ, onIntro, unlock, useGsap } from "@/lib/motion";
+import { BLUEPRINT_EVENT, gsap, markSceneReady, MQ, onIntro, useGsap } from "@/lib/motion";
+import { unlock } from "@/lib/game";
 import type { Slot } from "./HeroCore";
 import { SceneBoundary } from "./SceneBoundary";
 import { scrollToTarget } from "./SmoothScroll";
@@ -32,7 +33,7 @@ function Corners() {
   return (
     <div
       aria-hidden
-      className="hero-fade pointer-events-none absolute inset-x-[var(--gutter)] bottom-[3dvh] top-[calc(68px+1dvh)]"
+      className="hero-fade pointer-events-none absolute inset-x-[var(--gutter)] bottom-[calc(3dvh+var(--hud))] top-[calc(68px+1dvh)]"
     >
       <span className={`${base} left-0 top-0 border-l-4 border-t-4`} />
       <span className={`${base} right-0 top-0 border-r-4 border-t-4`} />
@@ -56,7 +57,7 @@ function Panel({
     <div
       className={`pixel-box px-3 py-2 ${side === "right" ? "text-right" : ""}`}
     >
-      <p className="font-pixel text-[11px] uppercase tracking-[0.12em] text-red">
+      <p className="font-pixel text-[13px] uppercase tracking-[0.12em] text-red">
         {label}
       </p>
       <div className="mt-0.5 font-pixel text-[15px] uppercase leading-tight text-fg">
@@ -70,7 +71,7 @@ function Panel({
 function Stat({ name, level }: { name: string; level: number }) {
   return (
     <li className="flex flex-col items-center gap-2.5">
-      <span className="font-pixel text-[12px] uppercase tracking-[0.1em] text-fg-2">
+      <span className="font-pixel text-[13px] uppercase tracking-[0.1em] text-fg-2">
         {name} <span className="font-mono font-semibold text-fg">{level}</span>
       </span>
       <span data-avoid
@@ -212,7 +213,7 @@ export function Hero() {
       ref={ref}
       id="inicio"
       aria-labelledby="hero-name"
-      className="relative h-[100dvh] min-h-[640px] overflow-clip [@media(max-height:500px)_and_(min-width:640px)]:min-h-[470px]"
+      className="relative h-[100dvh] min-h-[640px] tight:min-h-[520px] overflow-clip [@media(max-height:500px)_and_(min-width:640px)]:min-h-[470px]"
     >
       <SceneBoundary>
         <HeroCore slot={slot} plan={mode === "plan"} />
@@ -227,13 +228,13 @@ export function Hero() {
       <Corners />
 
       {/* Camada de conteúdo em coluna: HUD, espaço livre da ilha e base, tudo no eixo. */}
-      <div className="pointer-events-none relative flex h-full flex-col px-[calc(var(--gutter)+20px)] pb-[calc(3dvh+28px)] pt-[calc(68px+1dvh+20px)] md:px-[calc(var(--gutter)+36px)] md:pb-[calc(3dvh+36px)] md:pt-[calc(68px+1dvh+28px)]">
+      <div className="pointer-events-none relative flex h-full flex-col px-[calc(var(--gutter)+20px)] pb-[calc(3dvh+28px+var(--hud))] pt-[calc(68px+1dvh+20px)] tight:pb-[calc(1dvh+24px+var(--hud))] md:px-[calc(var(--gutter)+36px)] md:pb-[calc(3dvh+36px+var(--hud))] md:pt-[calc(68px+1dvh+28px)]">
         {/* HUD espelhado no alto. */}
         <div className="pointer-events-none flex justify-center md:justify-between lg:-mb-[72px] [@media(max-height:500px)_and_(min-width:768px)]:-mb-[72px]">
           <div className="hero-fade hidden md:block">
             <Panel side="left" label="P1">
               Rank: pleno
-              <span className="block text-[12px] text-fg-2">
+              <span className="block text-[13px] text-fg-2">
                 Classe: full-stack
               </span>
             </Panel>
@@ -251,18 +252,18 @@ export function Hero() {
                 )}
                 {profile.availability ? "Disponível" : "Em missão"}
               </span>
-              <span className="block text-[12px] text-fg-2">
+              <span className="block text-[13px] text-fg-2">
                 {profile.location}
               </span>
             </Panel>
           </div>
         </div>
 
-        <div ref={slotRef} aria-hidden className="mt-4 min-h-[140px] flex-1 md:mt-0" />
+        <div ref={slotRef} aria-hidden className="mt-4 min-h-[140px] flex-1 tight:mt-2 tight:min-h-[130px] cramped:min-h-[110px] md:mt-0" />
 
         {/* Base: dica, nome, atributos e comandos, tudo no eixo. */}
         <div className="pointer-events-none flex flex-col items-center text-center [container-type:inline-size]">
-          <p className="hero-fade mt-6 font-pixel text-[13px] uppercase tracking-[0.14em] text-fg-2">
+          <p className="hero-fade mt-6 font-pixel text-[13px] uppercase tracking-[0.14em] text-fg-2 tight:mt-2">
             {mode === "idle" ? (
               <span className="blink">▶ <span className="md:hidden">Toque na ilha</span><span className="hidden md:inline">Clique na ilha ou aperte Q</span></span>
             ) : (
@@ -276,7 +277,7 @@ export function Hero() {
           <h1
             id="hero-name"
             aria-label={profile.name}
-            className="t-game mt-6 flex flex-col md:mt-8 [@media(max-height:780px)]:md:mt-5 items-center text-[calc(100cqw/4.6)] md:flex-row md:gap-[0.4em] md:text-[min(calc(100cqw/8.1),11dvh)]"
+            className="t-game mt-6 tight:mt-3 flex flex-col md:mt-8 [@media(max-height:780px)]:md:mt-5 items-center text-[calc(100cqw/4.6)] cramped:text-[calc(100cqw/5.2)] md:flex-row md:gap-[0.4em] md:text-[min(calc(100cqw/8.1),11dvh)]"
           >
             {WORDS.map((w, wi) => (
               <span
@@ -302,7 +303,7 @@ export function Hero() {
             ))}
           </h1>
 
-          <p className="hero-fade mt-5 font-pixel text-[14px] uppercase leading-relaxed tracking-[0.08em] text-fg-2 max-[359px]:text-[13px] max-[359px]:tracking-normal md:mt-7 md:text-[17px]">
+          <p className="hero-fade mt-5 tight:mt-3 font-pixel text-[14px] uppercase leading-relaxed tracking-[0.08em] text-fg-2 max-[359px]:text-[13px] max-[359px]:tracking-normal md:mt-7 md:text-[17px]">
             <span className="block md:inline">{profile.role}</span>
             <span className="mx-3 hidden text-red md:inline">/</span>
             <span className="block md:inline">Vue 3 e Nuxt</span>
@@ -318,7 +319,7 @@ export function Hero() {
           </ul>
 
           {/* C, E, P na mesma ordem visual e de foco; a principal no centro. No celular, sem ícones para caber em linha. */}
-          <div className="hero-fade pointer-events-auto mt-8 grid w-full max-w-[360px] grid-cols-[1fr_1.25fr_1fr] gap-2 md:flex md:w-auto md:max-w-none md:justify-center md:gap-4">
+          <div className="hero-fade pointer-events-auto mt-8 tight:mt-4 grid w-full max-w-[360px] grid-cols-[1fr_1.25fr_1fr] gap-2 md:flex md:w-auto md:max-w-none md:justify-center md:gap-4">
             <a
               ref={cvRef}
               href={profile.resume}

@@ -9,7 +9,7 @@ import { ProjectLinks } from "./ui";
 
 export function Projects({ projects }: { projects: Project[] }) {
   return (
-    <section id="projetos" aria-labelledby="projetos-titulo" className="relative px-[var(--gutter)] py-24 md:py-36">
+    <section id="projetos" aria-labelledby="projetos-titulo" className="relative px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="projetos-titulo" title="Projetos">
         Escolha uma fase: trabalhos da BarrosSoftware, produtos próprios e as APIs que construí no back-end.
       </SectionHead>
@@ -33,7 +33,7 @@ export function Versus({ projects }: { projects: Project[] }) {
   if (!csr || !ssr) return null;
 
   return (
-    <section id="tcc" aria-labelledby="tcc-titulo" className="relative px-[var(--gutter)] py-24 md:py-36">
+    <section id="tcc" aria-labelledby="tcc-titulo" className="relative px-[var(--gutter)] py-20 md:py-36">
       <SectionHead id="tcc-titulo" title="Chefe final">
         {tcc.summary}
       </SectionHead>
